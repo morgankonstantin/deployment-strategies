@@ -1,0 +1,44 @@
+name: Egyelore valami
+
+on: [push]
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    name: Build és tesztek
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: app
+    steps:
+      - name: Kód letöltése
+        uses: actions/checkout@v5
+
+      - name: Go telepítése
+        uses: actions/setup-go@v6
+        with:
+          go-version-file: app/go.mod
+          cache-dependency-path: app/go.sum
+
+      - name: Függőségek ellenőrzése
+        run: go mod verify
+
+      - name: Formázás ellenőrzése
+        run: |
+          unformatted=$(gofmt -l .)
+          if [ -n "$unformatted" ]; then
+            echo "Nem formázott fájlok:"
+            echo "$unformatted"
+            exit 1
+          fi
+
+      - name: go vet
+        run: go vet ./...
+
+      - name: Build
+        run: go build ./...
+
+      - name: Tesztelés
+        run: go test -race ./...
