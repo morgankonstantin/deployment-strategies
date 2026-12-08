@@ -47,8 +47,10 @@ grpcurl -plaintext -d '{"code":"print(6*7)"}' localhost:50051 executor.v1.CodeEx
 
 ```bash
 cd app
-protoc --go_out=. --go_opt=module=code-executor \
-       --go-grpc_out=. --go-grpc_opt=module=code-executor \
+protoc --go_out=. \
+       --go_opt=module=code-executor \
+       --go-grpc_out=. \
+       --go-grpc_opt=module=code-executor \
        proto/executor.proto
 ```
 
