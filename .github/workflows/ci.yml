@@ -1,32 +1,44 @@
 name: Egyelore valami
 
 on: [push]
-        
+
 permissions:
   contents: read
 
-env:
-  GO_VERSION: "1.22.x"
-
 jobs:
   test:
-        name: Build és tesztek
-        runs-on: ubuntu-latest
-        defaults:
-          run:
-            working-directory: app
-        steps:
-            - name: Függőségek ellenőrzlése
-              run: go mod verify
-            
-            - name: Formázás
-              run: go fmt
+    name: Build és tesztek
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: app
+    steps:
+      - name: Kód letöltése
+        uses: actions/checkout@v5
 
-            - name: go vet
-              run: go vet ./...
+      - name: Go telepítése
+        uses: actions/setup-go@v6
+        with:
+          go-version-file: app/go.mod
+          cache-dependency-path: app/go.sum
 
-            - name: Build
-              run: go build ./...
+      - name: Függőségek ellenőrzése
+        run: go mod verify
 
-            - name: Tesztelés
-              run: go test ./...
+      - name: Formázás ellenőrzése
+        run: |
+          unformatted=$(gofmt -l .)
+          if [ -n "$unformatted" ]; then
+            echo "Nem formázott fájlok:"
+            echo "$unformatted"
+            exit 1
+          fi
+
+      - name: go vet
+        run: go vet ./...
+
+      - name: Build
+        run: go build ./...
+
+      - name: Tesztelés
+        run: go test -race ./...
