@@ -1,0 +1,32 @@
+name: Egyelore valami
+
+on: [push]
+        
+permissions:
+  contents: read
+
+env:
+  GO_VERSION: "1.22.x"
+
+jobs:
+  test:
+        name: Build és tesztek
+        runs-on: ubuntu-latest
+        defaults:
+          run:
+            working-directory: app
+        steps:
+            - name: Függőségek ellenőrzlése
+              run: go mod verify
+            
+            - name: Formázás
+              run: go fmt
+
+            - name: go vet
+              run: go vet ./...
+
+            - name: Build
+              run: go build ./...
+
+            - name: Tesztelés
+              run: go test ./...
